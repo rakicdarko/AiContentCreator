@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Unit\Receipt;
 
 use App\Domains\Receipt\Actions\CreateReceiptAction;
 use App\Domains\Receipt\DTOs\CreateReceiptData;
