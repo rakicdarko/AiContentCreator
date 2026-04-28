@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Domains\Receipt\Actions\CreateReceiptAction;
+use App\Domains\Receipt\Actions\DeleteReceiptAction;
 use App\Domains\Receipt\Actions\GenerateReceiptMetadataAction;
 use App\Domains\Receipt\Actions\GetAllReceiptAction;
 use App\Domains\Receipt\Actions\GetReceiptAction;
+use App\Domains\Receipt\Actions\UpdateReceiptAction;
 use App\Domains\Receipt\DTOs\CreateReceiptData;
+use App\Domains\Receipt\DTOs\UpdateReceiptData;
 use App\Http\Requests\StoreReceiptRequest;
+use App\Http\Requests\UpdateReceiptRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -73,5 +77,34 @@ class ReceiptController extends Controller
         return response()->json([
             'data' => $receipt,
         ]);
+    }
+
+    public function update(int $id, UpdateReceiptRequest $request, UpdateReceiptAction $action): JsonResponse
+    {
+        $receipt = $action->execute(
+            $id,
+            UpdateReceiptData::fromArray($request->validated())
+        );
+
+        if ($receipt === null) {
+            return response()->json([
+                'message' => 'Receipt not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $receipt,
+        ]);
+    }
+
+    public function destroy(int $id, DeleteReceiptAction $action): JsonResponse
+    {
+        if (! $action->execute($id)) {
+            return response()->json([
+                'message' => 'Receipt not found.',
+            ], 404);
+        }
+
+        return response()->json([], 204);
     }
 }
